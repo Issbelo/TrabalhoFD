@@ -1,42 +1,62 @@
 #{extends 'main.html' /}
-<header>
- <div class="topo">
-         <div class="logo">
-            <img class="logo-sistema" src="@{'/public/images/logo-pi.jpeg'}" alt="Logo Lyra Link">
 #{if f?.id}
-#{set title:'Editar fornecedor' /}
-<h1>Editar fornecedor</h1>
+    #{set title:'Editar fornecedor' /}
 #{/if}
 #{else}
-#{set title:'Cadastro de fornecedor' /}
-<h1>Cadastrar fornecedor</h1>
+    #{set title:'Cadastrar fornecedor' /}
 #{/else}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 pt-4">
+                <h1 class="h4 page-title mb-0">
+                    <i class="bi bi-truck"></i> #{if f?.id}Editar fornecedor#{/if}#{else}Cadastrar fornecedor#{/else}
+                </h1>
+            </div>
+            <div class="card-body">
+                #{ifErrors}
+                <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Revise as informações do formulário.</div>
+                #{/ifErrors}
+
+                <form action="@{Fornecedores.salvar()}" method="POST" enctype="multipart/form-data" class="row g-3">
+                    <input type="hidden" name="f.id" value="${f.id}">
+
+                    <div class="col-12">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" id="nome" name="f.nome" value="${f.nome}" required
+                               class="form-control ${errors.forKey('f.nome') ? 'is-invalid' : ''}">
+                        #{ifError 'f.nome'}<div class="invalid-feedback">#{error 'f.nome' /}</div>#{/ifError}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="cnpj" class="form-label">CNPJ</label>
+                        <input type="text" id="cnpj" name="f.cnpj" value="${f.cnpj}" required maxlength="18"
+                               placeholder="00.000.000/0000-00 (aceita letras no novo formato)"
+                               data-servidor="${errors.forKey('f.cnpj') ? 'true' : 'false'}"
+                               class="form-control ${errors.forKey('f.cnpj') ? 'is-invalid' : ''}">
+                        #{ifError 'f.cnpj'}<div id="cnpjServer" class="invalid-feedback">#{error 'f.cnpj' /}</div>#{/ifError}
+                        <div id="cnpjClient" class="invalid-feedback">CNPJ inválido. Confira os dígitos verificadores.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="foto" class="form-label">Foto da empresa</label>
+                        <input type="file" id="foto" name="f.foto" accept="image/*"
+                               class="form-control ${errors.forKey('f.foto') ? 'is-invalid' : ''}">
+                        #{ifError 'f.foto'}<div class="invalid-feedback">#{error 'f.foto' /}</div>#{/ifError}
+                        <div class="form-text">Imagem de até 2 MB.</div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                        <a href="@{Fornecedores.listar()}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
-    <nav>
-		<a href="@{Application.index()}">Início</a>
-        <a href="@{Produtos.form()}">Cadastrar novo produto</a>
-        <a class="atual" href="#">Cadastrar novo fornecedor</a>
-        <a href="@{Fornecedores.listar()}">Lista de fornecedores</a>
-        <a href="@{Produtos.listar()}">Lista de produtos</a>
-    </nav>
-</header>
-<div class="corpo">
-#{ifErrors}
-	<h4 class="error">Revise as informações do formulário</h4>
-#{/ifErrors}
-<form action=@{Fornecedores.salvar()} method="POST" enctype="multipart/form-data">
-<input type="hidden" name="f.id" value="${f.id}">
-<label>Nome: </label>
-<input type="text" name="f.nome" value="${f.nome}" required> <br>
-#{ifError 'f.nome'}<span class="error">#{error 'f.nome' /}</span><br />#{/ifError}
-<label>CNPJ: </label>
-<input type="text" name="f.cnpj" value="${f.cnpj}" required> <br>
-#{ifError 'f.cnpj'}<span class="error">#{error 'f.cnpj' /}</span><br />#{/ifError}
-<label>Foto da empresa: </label>
-<input type="file" name="f.foto" value="${f.foto}"/>
 
-<input type="submit" value="Salvar">
-</form>
-</div>
-<footer><a href="@{Logins.logout()}"> Deslogar</a></footer>
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/cnpj.js'}"></script>
+#{/set}

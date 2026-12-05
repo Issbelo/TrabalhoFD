@@ -1,59 +1,78 @@
 #{extends 'main.html' /}
-#{set title:'Detalhamento de Produto' /}
+#{set title:'Detalhes do produto' /}
 
-<header>
-    <div class="topo">
-        <div class="logo">
-            <img class="logo-sistema" src="@{'/public/images/logo-pi.jpeg'}" alt="Logo Lyra Link">
-            <h1>Detalhes do produto</h1>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-md-4 text-center">
+                #{if p.foto != null && p.foto.exists()}
+                <img class="foto-quadrada" src="@{Produtos.verFoto(p.id)}" alt="Foto do produto ${p.nome}">
+                #{/if}
+                #{else}
+                <img class="foto-quadrada" src="@{'/public/images/sem-foto.svg'}" alt="Produto sem foto cadastrada">
+                #{/else}
+            </div>
+            <div class="col-12 col-md-8">
+                <h1 class="h3 page-title mb-3">${p.nome}</h1>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Fornecedor</dt>
+                    <dd class="col-sm-9"><a href="@{Fornecedores.detalhar(p.fornecedor.id, request.url)}">${p.fornecedor.nome}</a></dd>
+                    <dt class="col-sm-3">Descrição</dt>
+                    <dd class="col-sm-9">${p.descricao}</dd>
+                    <dt class="col-sm-3">Preço</dt>
+                    <dd class="col-sm-9">R$ ${p.preco.format('0.00')}</dd>
+                    <dt class="col-sm-3">Quantidade</dt>
+                    <dd class="col-sm-9">${p.quantidade}</dd>
+                    <dt class="col-sm-3">Categoria</dt>
+                    <dd class="col-sm-9"><span class="badge rounded-pill text-bg-light border">${p.categoria}</span></dd>
+                </dl>
+            </div>
         </div>
     </div>
-</header>
-<div class="corpo">
-#{if p.foto != null && p.foto.exists()}
-<img class="imagem-arredondada" src="@{Produtos.verFoto(p.id)}" alt="Foto do produto ${p.nome}">
+</div>
+
+<h2 class="h5 page-title">Produtos similares</h2>
+<div class="card shadow-sm border-0 mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nome</th><th>Descrição</th><th class="text-end">Preço</th>
+                    <th class="text-center">Qtd.</th><th>Categoria</th>
+                    #{if session['perfilUsuario'] == 'ADMIN'}<th class="text-center">Ações</th>#{/if}
+                </tr>
+            </thead>
+            <tbody>
+            #{list items:produtos, as:'s'}
+                <tr>
+                    <td><a href="@{Produtos.detalhar(s.id, request.url)}" class="fw-semibold">${s.nome}</a></td>
+                    <td class="text-secondary">${s.descricao}</td>
+                    <td class="text-end">R$ ${s.preco.format('0.00')}</td>
+                    <td class="text-center">${s.quantidade}</td>
+                    <td>${s.categoria}</td>
+                    #{if session['perfilUsuario'] == 'ADMIN'}
+                    <td class="text-center text-nowrap">
+                        <a href="@{Produtos.editar(s.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remover"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                data-href="@{Produtos.remover(s.id)}" data-nome="${s.nome}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                    #{/if}
+                </tr>
+            #{/list}
+            #{else}
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum produto similar encontrado.</td></tr>
+            #{/else}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+#{if url}
+<a href="${url}" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Voltar</a>
 #{/if}
 #{else}
-<img class="imagem-arredondada" src="@{'/public/images/sem-foto.svg'}" alt="Produto sem foto cadastrada">
+<a href="@{Produtos.listar()}" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Voltar</a>
 #{/else}
-<p>Nome: ${p.nome}</p>
-<p>Fornecedor: <a href="@{Fornecedores.detalhar(p.fornecedor.id, request.url)}">${p.fornecedor.nome}</a></p>
-<p>Descrição: ${p.descricao}</p>
-<p>Preço: ${p.preco}R$</p>
-<p>Quantidade: ${p.quantidade}</p>
-<p>Categoria: ${p.categoria}</p>
-
-
-
-<br />
-<H2>Lista de produtos similares</H2>
-<table>
-<tr>
-<th>Nome</th>
-<th>Descrição</th>
-<th>Preço</th>
-<th>Quantidade</th>
-<th>Categoria</th>
-<th>Remover</th>
-<th>Editar</th>
-</tr>
-#{list items:produtos, as: 's'}
-<tr>
-<td><a href="@{Produtos.detalhar(s.id, request.url)}">${s.nome}</a></td>
-<td>${s.descricao}</td>
-<td class="valor-moeda">${s.preco}</td>
-<td class="valor-numero">${s.quantidade}</td>
-<td>${s.categoria}</td>
-<td><a href=@{Produtos.remover(s.id)}>🗑️</a></td>
-<td><a href=@{Produtos.editar(s.id)}>✏️</a></td>
-</tr>
-#{/list}
-#{else}
-<td colspan="7">Nenhum resultado encontrado.</td>
-#{/else}
-</table>
-<div class="btn-voltar">
-<a href="${url}">← Voltar</a>
-</div>
-</div>
-<footer><a href="@{Logins.logout()}"> Deslogar</a></footer>

@@ -1,50 +1,48 @@
 #{extends 'main.html' /}
 #{set title:'Lista de fornecedores' /}
 
-<header>
-    <div class="topo">
-         <div class="logo">
-            <img class="logo-sistema" src="@{'/public/images/logo-pi.jpeg'}" alt="Logo Lyra Link">
-            <h1>Lista de fornecedores</h1>
-        </div>
-
-        <form class="pesquisa" action="@{Fornecedores.listar(texto)}">
-            <input type="text" name="texto" placeholder="Pesquisar..." value="${texto}">
-            <input type="submit" value="🔍">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h3 page-title mb-0"><i class="bi bi-truck"></i> Fornecedores</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <form class="d-flex" action="@{Fornecedores.listar()}" method="GET" role="search">
+            <input type="text" class="form-control me-2" name="texto" placeholder="Pesquisar por nome" value="${texto}" aria-label="Pesquisar">
+            <button class="btn btn-outline-primary" type="submit" aria-label="Pesquisar"><i class="bi bi-search"></i></button>
         </form>
+        <a href="@{Fornecedores.form()}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo</a>
     </div>
-    <nav>
-		<a href="@{Application.index()}">Início</a>
-        <a href="@{Produtos.form()}">Cadastrar novo produto</a>
-        <a href="@{Fornecedores.form()}">Cadastrar novo fornecedor</a>
-        <a class="atual" href="#">Lista de fornecedores</a>
-        <a href="@{Produtos.listar()}">Lista de produtos</a>
-    </nav>
-</header>
-<br>
-<div class="corpo">
-<table>
-<tr>
-<th>Nome</th>
-<th>CNPJ</th>
-#{if session['perfilUsuario'] == 'ADMIN'}
-    <th>Remover</th>
-<th>Editar</th>
-#{/if}
-</tr>
-#{list items:lista, as: 'f'}
-<tr>
-<td><a href=@{Fornecedores.detalhar(f.id, request.url)}>${f.nome}</a></td>
-<td>${f.cnpj}</td>
-#{if session['perfilUsuario'] == 'ADMIN'}
-<td><a href=@{Fornecedores.remover(f.id)}>🗑️</a></td>
-<td><a href=@{Fornecedores.editar(f.id)}>✏️</a></td>
-#{/if}
-</tr>
-#{/list}
-#{else}
-<td colspan="5">Nenhum fornecedor cadastrado.</td>
-#{/else}
-</table>
 </div>
-<footer><a href="@{Logins.logout()}"> Deslogar</a></footer>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CNPJ</th>
+                    #{if session['perfilUsuario'] == 'ADMIN'}<th class="text-center">Ações</th>#{/if}
+                </tr>
+            </thead>
+            <tbody>
+            #{list items:lista, as:'f'}
+                <tr>
+                    <td><a href="@{Fornecedores.detalhar(f.id, request.url)}" class="fw-semibold">${f.nome}</a></td>
+                    <td>${f.cnpj}</td>
+                    #{if session['perfilUsuario'] == 'ADMIN'}
+                    <td class="text-center text-nowrap">
+                        <a href="@{Fornecedores.editar(f.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remover"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                data-href="@{Fornecedores.remover(f.id)}" data-nome="${f.nome}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                    #{/if}
+                </tr>
+            #{/list}
+            #{else}
+                <tr><td colspan="3" class="text-center text-muted py-4">Nenhum fornecedor encontrado.</td></tr>
+            #{/else}
+            </tbody>
+        </table>
+    </div>
+</div>

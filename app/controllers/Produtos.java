@@ -1,12 +1,17 @@
 package controllers;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import models.Fornecedor;
 import models.Produto;
 import models.Status;
 import play.mvc.Controller;
 import play.mvc.With;
+import security.AdminParaEditar;
 import security.Administrator;
 import security.Seguranca;
 import play.data.validation.Valid;
@@ -15,58 +20,125 @@ import play.data.validation.Validation;
 @With(Seguranca.class)
 public class Produtos extends Controller {
 
-	public static void listar(String texto) {
+	private static final long TAMANHO_MAX_FOTO = 2L * 1024 * 1024; // 2 MB
+	private static final List<String> CATEGORIAS = Arrays.asList("Moda", "Tecnologia", "Casa", "Outros");
 
-		if (texto == null || texto.trim().isEmpty()) {
-			List<Produto> lista = Produto.find("status != ?1", Status.INDISPONIVEL).fetch();
-			render(lista);
-		} else {
-			List<Produto> lista = Produto.find(
-					"status != ?1 and (lower(nome) like ?2 or lower(categoria) like ?2 or lower(fornecedor.nome) like ?2)",
-					Status.INDISPONIVEL, "%" + texto.toLowerCase() + "%").fetch();
-			render(lista, texto);
+	/** Consulta usada pela listagem normal e pela busca AJAX. */
+	private static List<Produto> consultar(String texto, String categoria, int limite) {
+		StringBuilder hql = new StringBuilder("status != ?1");
+		List<Object> params = new ArrayList<Object>();
+		params.add(Status.INDISPONIVEL);
+
+		if (texto != null && !texto.trim().isEmpty()) {
+			params.add("%" + texto.trim().toLowerCase() + "%");
+			int i = params.size();
+			hql.append(" and (lower(nome) like ?").append(i)
+			   .append(" or lower(categoria) like ?").append(i)
+			   .append(" or lower(fornecedor.nome) like ?").append(i).append(")");
 		}
+		if (categoria != null && !categoria.trim().isEmpty()) {
+			params.add(categoria.trim());
+			hql.append(" and categoria = ?").append(params.size());
+		}
+		hql.append(" order by nome");
+		return Produto.find(hql.toString(), params.toArray()).fetch(limite);
+	}
+
+	public static void listar(String texto) {
+		List<Produto> lista = consultar(texto, null, 500);
+		List<String> categorias = CATEGORIAS;
+		render(lista, texto, categorias);
+	}
+
+	/** Endpoint AJAX: devolve JSON, sem recarregar a página. */
+	public static void buscar(String texto, String categoria) {
+		List<Produto> lista = consultar(texto, categoria, 100);
+		List<Map<String, Object>> json = new ArrayList<Map<String, Object>>();
+		for (Produto p : lista) {
+			Map<String, Object> m = new LinkedHashMap<String, Object>();
+			m.put("id", p.id);
+			m.put("nome", p.nome);
+			m.put("descricao", p.descricao == null ? "" : p.descricao);
+			m.put("preco", p.preco);
+			m.put("quantidade", p.quantidade);
+			m.put("categoria", p.categoria);
+			m.put("fornecedorId", p.fornecedor.id);
+			m.put("fornecedor", p.fornecedor.nome);
+			json.add(m);
+		}
+		renderJSON(json);
 	}
 
 	public static void verFoto(Long id) {
 		Produto p = Produto.findById(id);
-        if (p != null && p.foto != null && p.foto.exists()) {
-		response.setContentTypeIfNotSet(p.foto.type());
-		renderBinary(p.foto.get());
-	} else {
-		notFound(); // Retorna erro 404 ou exibe uma imagem padrão
-	   }
-	
+		if (p != null && p.foto != null && p.foto.exists()) {
+			response.setContentTypeIfNotSet(p.foto.type());
+			renderBinary(p.foto.get());
+		} else {
+			notFound();
+		}
 	}
 
+	@AdminParaEditar
 	public static void salvar(@Valid Produto p) {
+		validarExtras(p);
 		if (validation.hasErrors()) {
-			Produto erro = p;
-			List<Fornecedor> listaF = Fornecedor.find("status != ?1", Status.INDISPONIVEL).fetch();
-			renderTemplate("Produtos/form.html", erro, listaF);
+			List<Fornecedor> listaF = fornecedoresAtivos();
+			renderTemplate("Produtos/form.html", p, listaF);   // o nome "p" precisa ser o da view
 		}
 		p.save();
+		flash.success("Produto salvo com sucesso!");
 		listar(null);
+	}
+
+	private static void validarExtras(Produto p) {
+		if (p.categoria != null && !CATEGORIAS.contains(p.categoria)) {
+			validation.addError("p.categoria", "validation.categoria");
+		}
+		if (p.fornecedor != null && p.fornecedor.status == Status.INDISPONIVEL) {
+			validation.addError("p.fornecedor", "validation.fornecedor.invalido");
+		}
+		if (p.foto != null && p.foto.exists()) {
+			String tipo = p.foto.type();
+			if (tipo == null || !tipo.startsWith("image/")) {
+				validation.addError("p.foto", "validation.foto.tipo");
+			} else if (p.foto.length() > TAMANHO_MAX_FOTO) {
+				validation.addError("p.foto", "validation.foto.tamanho");
+			}
+		}
+	}
+
+	private static List<Fornecedor> fornecedoresAtivos() {
+		return Fornecedor.find("status != ?1 order by nome", Status.INDISPONIVEL).fetch();
 	}
 
 	public static void form() {
 		Produto p = new Produto();
-		List<Fornecedor> listaF = Fornecedor.find("status != ?1", Status.INDISPONIVEL).fetch();
+		List<Fornecedor> listaF = fornecedoresAtivos();
 		render(p, listaF);
 	}
-	
+
 	@Administrator
 	public static void remover(Long id) {
 		Produto produto = Produto.findById(id);
+		if (produto == null) {
+			flash.error("Produto não encontrado!");
+			listar(null);
+		}
 		produto.status = Status.INDISPONIVEL;
 		produto.save();
+		flash.success("Produto removido com sucesso!");
 		listar(null);
 	}
-	
+
 	@Administrator
 	public static void editar(Long id) {
 		Produto p = Produto.findById(id);
-		List<Fornecedor> listaF = Fornecedor.find("status != ?1", Status.INDISPONIVEL).fetch();
+		if (p == null) {
+			flash.error("Produto não encontrado!");
+			listar(null);
+		}
+		List<Fornecedor> listaF = fornecedoresAtivos();
 		renderTemplate("Produtos/form.html", p, listaF);
 	}
 
@@ -75,7 +147,6 @@ public class Produtos extends Controller {
 		if (p == null) {
 			flash.error("Produto não encontrado!");
 			listar(null);
-			return;
 		}
 		List<Produto> produtos = Produto
 				.find("categoria = ?1 and status != ?2 and id != ?3", p.categoria, Status.INDISPONIVEL, id).fetch();

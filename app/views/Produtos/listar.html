@@ -1,55 +1,98 @@
 #{extends 'main.html' /}
 #{set title:'Lista de produtos' /}
 
-<header>
-    <div class="topo">
-         <div class="logo">
-            <img class="logo-sistema" src="@{'/public/images/logo-pi.jpeg'}" alt="Logo Lyra Link">
-            <h1>Lista de produtos</h1>
-        </div>
-        <form class="pesquisa" action="@{Produtos.listar(texto)}">
-            <input type="text" name="texto" placeholder="Pesquisar..." value="${texto}">
-            <input type="submit" value="🔍">
-        </form>
-    </div>
-    <nav>
-		<a href="@{Application.index()}">Início</a>
-        <a href="@{Produtos.form()}">Cadastrar novo produto</a>
-        <a href="@{Fornecedores.form()}">Cadastrar novo fornecedor</a>
-        <a href="@{Fornecedores.listar()}">Lista de fornecedores</a>
-        <a class="atual" href="#">Lista de produtos</a>
-    </nav>
-</header>
-<br>
-<div class="corpo">
-<table>
-<tr>
-<th>Nome</th>
-<th>Descrição</th>
-<th>Preço</th>
-<th>Quantidade</th>
-<th>Categoria</th>
-<th>Fornecedor</th>
-<th>Remover</th>
-<th>Editar</th>
-</tr>
-#{list items:lista, as: 'p'}
-<tr>
-<td><a href="@{Produtos.detalhar(p.id, request.url)}">${p.nome}</a></td>
-<td>${p.descricao}</td>
-<td>${p.preco}</td>
-<td>${p.quantidade}</td>
-<td>${p.categoria}</td>
-<td><a href="@{Fornecedores.detalhar(p.fornecedor.id, request.url)}">${p.fornecedor.nome}</a></td>
-#{if session['perfilUsuario'] == 'ADMIN'}
-<td><a href=@{Produtos.remover(p.id)}>🗑️</a></td>
-<td><a href=@{Produtos.editar(p.id)}>✏️</a></td>
-#{/if}
-</tr>
-#{/list}
-#{else}
-<td colspan="8">Nenhum produto cadastrado.</td>
-#{/else}
-</table>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="h3 page-title mb-0"><i class="bi bi-box-seam"></i> Produtos</h1>
+    <a href="@{Produtos.form()}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo produto</a>
 </div>
-<footer><a href="@{Logins.logout()}"> Deslogar</a></footer>
+
+<!-- Busca: funciona sem JavaScript (GET para a listagem) e, com JavaScript, vira busca AJAX -->
+<form id="formBusca" class="row g-2 mb-2" action="@{Produtos.listar()}" method="GET" role="search">
+    <div class="col-12 col-md-6">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" id="campoBusca" class="form-control" name="texto" value="${texto}"
+                   placeholder="Buscar por nome, categoria ou fornecedor" autocomplete="off" aria-label="Pesquisar">
+        </div>
+    </div>
+    <div class="col-8 col-md-3">
+        <select id="filtroCategoria" name="categoria" class="form-select" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            #{list items:categorias, as:'c'}
+            <option value="${c}">${c}</option>
+            #{/list}
+        </select>
+    </div>
+    <div class="col-4 col-md-3">
+        <button class="btn btn-outline-primary w-100" type="submit">Buscar</button>
+    </div>
+</form>
+
+<div class="d-flex align-items-center gap-2 mb-2" style="min-height: 1.5rem;">
+    <div id="indicadorBusca" class="spinner-border spinner-border-sm text-secondary d-none" role="status">
+        <span class="visually-hidden">Buscando...</span>
+    </div>
+    <span id="contadorResultados" class="small text-muted" aria-live="polite"></span>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table id="tabelaProdutos" class="table table-hover align-middle mb-0"
+               data-admin="${session['perfilUsuario'] == 'ADMIN'}"
+               data-url-buscar="@{Produtos.buscar()}"
+               data-url-detalhar="@{Produtos.detalhar(-1)}"
+               data-url-fornecedor="@{Fornecedores.detalhar(-1)}"
+               data-url-editar="@{Produtos.editar(-1)}"
+               data-url-remover="@{Produtos.remover(-1)}">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th class="text-end">Preço</th>
+                    <th class="text-center">Qtd.</th>
+                    <th>Categoria</th>
+                    <th>Fornecedor</th>
+                    #{if session['perfilUsuario'] == 'ADMIN'}
+                    <th class="text-center">Ações</th>
+                    #{/if}
+                </tr>
+            </thead>
+            <tbody id="corpoTabela">
+            #{list items:lista, as:'p'}
+                <tr>
+                    <td><a href="@{Produtos.detalhar(p.id, request.url)}" class="fw-semibold">${p.nome}</a></td>
+                    <td class="text-secondary">${p.descricao}</td>
+                    <td class="text-end">R$ ${p.preco.format('0.00')}</td>
+                    <td class="text-center">
+                        #{if p.quantidade <= 5}
+                            <span class="badge text-bg-warning">${p.quantidade}</span>
+                        #{/if}
+                        #{else}
+                            ${p.quantidade}
+                        #{/else}
+                    </td>
+                    <td><span class="badge rounded-pill text-bg-light border">${p.categoria}</span></td>
+                    <td><a href="@{Fornecedores.detalhar(p.fornecedor.id, request.url)}">${p.fornecedor.nome}</a></td>
+                    #{if session['perfilUsuario'] == 'ADMIN'}
+                    <td class="text-center text-nowrap">
+                        <a href="@{Produtos.editar(p.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remover"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                data-href="@{Produtos.remover(p.id)}" data-nome="${p.nome}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                    #{/if}
+                </tr>
+            #{/list}
+            #{else}
+                <tr><td colspan="7" class="text-center text-muted py-4">Nenhum produto encontrado.</td></tr>
+            #{/else}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/produtos-buscar.js'}"></script>
+#{/set}

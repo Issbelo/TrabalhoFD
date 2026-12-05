@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <launchConfiguration type="org.eclipse.jdt.launching.localJavaApplication">
     <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
-        <listEntry value="/prova01"/>
+        <listEntry value="/LyraLink"/>
     </listAttribute>
     <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
         <listEntry value="4"/>
@@ -14,7 +14,6 @@
     </listAttribute>
     <booleanAttribute key="org.eclipse.jdt.launching.DEFAULT_CLASSPATH" value="false"/>
     <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value="play.server.Server"/>
-    <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="prova01"/>
+    <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="LyraLink"/>
     <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value=" -noverify -Xdebug -Xrunjdwp:transport=dt_socket,address=8000,server=y,suspend=n -Dplay.debug=yes -Dplay.id= -Dapplication.path=&quot;${project_loc:prova01}&quot; -Djava.endorsed.dirs=&quot;C:\Users\clara\Downloads\play-1.5.3/framework/endorsed&quot; -javaagent:&quot;C:\Users\clara\Downloads\play-1.5.3/framework/play-1.5.3.jar&quot;"/>
 </launchConfiguration>
-

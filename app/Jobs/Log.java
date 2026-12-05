@@ -1,5 +1,6 @@
 package Jobs;
 
+import play.Play;
 import play.jobs.Job;
 import play.jobs.OnApplicationStart;
 import models.Pessoa;
@@ -10,19 +11,18 @@ import models.Perfil;
 @OnApplicationStart
 public class Log extends Job {
 
-    public void doJob() {
-        if (Pessoa.count() == 0) {
-            Pessoa p = new Pessoa();
-            p.login = "admin";
-            p.senha = "123456";
-            p.perfil = Perfil.ADMIN;
-            p.save();
-            
-            Pessoa p2 = new Pessoa();
-            p2.login = "teste";
-            p2.senha = "123456";
-            p2.perfil = Perfil.FORNECEDOR;
-            p2.save();
-        }
-    }
+	public void doJob() {
+		if (Pessoa.count() == 0) {
+			criar("admin", Play.configuration.getProperty("app.senha.admin", "123456"), Perfil.ADMIN);
+			criar("teste", Play.configuration.getProperty("app.senha.teste", "123456"), Perfil.FORNECEDOR);
+		}
+	}
+
+	private void criar(String login, String senha, Perfil perfil) {
+		Pessoa p = new Pessoa();
+		p.login = login;
+		p.definirSenha(senha);
+		p.perfil = perfil;
+		p.save();
+	}
 }

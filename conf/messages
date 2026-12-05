@@ -3,3 +3,10 @@
 #
 validation.min=Forneça um valor maior
 validation.required=Campo obrigatório
+validation.maxSize=Tamanho máximo: %2$s caracteres
+validation.cnpj=CNPJ inválido. Confira os 14 caracteres e os dígitos verificadores
+validation.cnpj.duplicado=Já existe um fornecedor cadastrado com esse CNPJ
+validation.foto.tipo=O arquivo precisa ser uma imagem (JPG, PNG, GIF ou WEBP)
+validation.foto.tamanho=A imagem deve ter no máximo 2 MB
+validation.fornecedor.invalido=Selecione um fornecedor válido
+validation.categoria=Categoria inválida

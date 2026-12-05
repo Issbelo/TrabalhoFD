@@ -1,36 +1,58 @@
 #{extends 'main.html' /}
-#{set title:'Início - LyraLink' /}
+#{set title:'Início' /}
 
-<header>
-    <div class="topo">
-        <div class="logo">
-            <h1>LyraLink</h1>
-        </div>
-    </div>
-    <nav>
-        <a class="atual" href="@{Application.index()}">Início</a>
-        <a href="@{Produtos.form()}">Cadastrar novo produto</a>
-        <a href="@{Fornecedores.form()}">Cadastrar novo fornecedor</a>
-        <a href="@{Fornecedores.listar()}">Lista de fornecedores</a>
-        <a href="@{Produtos.listar()}">Lista de produtos</a>
-    </nav>
-</header>
-<br />
+<section class="text-center mb-5">
+    <img src="@{'/public/images/LyraLink.jpg'}" alt="Logo LyraLink" class="foto-redonda mb-3" style="width:180px;height:180px;">
+    <h1 class="page-title">Bem-vindo ao LyraLink</h1>
+    <p class="lead mx-auto text-secondary" style="max-width: 680px;">
+        A plataforma central para a gestão e o controle do seu estoque. Gerencie seus produtos,
+        acompanhe quantidades e organize seus parceiros fornecedores em um só lugar.
+    </p>
+</section>
 
-<div class="corpo">
-	<!-- Bloco Centralizado: Foto no Topo -> Boas-Vindas -> Descrição -->
-	<div style="text-align: center; margin-bottom: 35px;">
-	    <!-- 1. Foto da Logo em cima -->
-	    <img src="@{'/public/images/LyraLink.jpg'}" alt="LyraLink Logo" class="imagem-arredondada" style="width: 200px; height: 200px; object-fit: cover; margin-bottom: 15px;" />
-	    
-	    <!-- 2. Boas-Vindas -->
-	    <h2 style="margin: 0 0 10px 0;">Bem-vindo ao LyraLink</h2>
-	    
-	    <!-- 3. Parágrafo/Descrição embaixo -->
-	    <p style="max-width: 650px; margin: 0 auto; line-height: 1.6;">
-	        O <strong>LyraLink</strong> é a plataforma central para a gestão e controle do seu estoque. 
-	        Aqui você pode gerenciar seus produtos cadastrados, acompanhar quantidades e organizar os seus parceiros fornecedores em um só lugar.
-	    </p>
+<section class="row g-4 justify-content-center">
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a href="@{Produtos.listar()}" class="text-decoration-none">
+            <div class="card card-atalho h-100 shadow-sm text-center">
+                <div class="card-body py-4">
+                    <i class="bi bi-box-seam"></i>
+                    <h5 class="card-title mt-2">Produtos</h5>
+                    <p class="card-text text-secondary small">Consulte e gerencie o estoque.</p>
+                </div>
+            </div>
+        </a>
     </div>
-</div>
-<footer><a href="@{Logins.logout()}"> Deslogar</a></footer>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a href="@{Fornecedores.listar()}" class="text-decoration-none">
+            <div class="card card-atalho h-100 shadow-sm text-center">
+                <div class="card-body py-4">
+                    <i class="bi bi-truck"></i>
+                    <h5 class="card-title mt-2">Fornecedores</h5>
+                    <p class="card-text text-secondary small">Veja seus parceiros cadastrados.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a href="@{Produtos.form()}" class="text-decoration-none">
+            <div class="card card-atalho h-100 shadow-sm text-center">
+                <div class="card-body py-4">
+                    <i class="bi bi-plus-square"></i>
+                    <h5 class="card-title mt-2">Novo produto</h5>
+                    <p class="card-text text-secondary small">Cadastre um item no estoque.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a href="@{Fornecedores.form()}" class="text-decoration-none">
+            <div class="card card-atalho h-100 shadow-sm text-center">
+                <div class="card-body py-4">
+                    <i class="bi bi-person-plus"></i>
+                    <h5 class="card-title mt-2">Novo fornecedor</h5>
+                    <p class="card-text text-secondary small">Adicione um parceiro.</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</section>

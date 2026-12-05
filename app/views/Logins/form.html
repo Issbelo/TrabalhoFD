@@ -1,34 +1,36 @@
 #{extends 'main.html' /}
 #{set title:'Acesso ao Sistema - Login' /}
 
-<div style="max-width: 350px; margin: 50px auto; font-family: Arial, sans-serif;">
-    <h2>Área de Acesso</h2>
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="card shadow border-0 mt-4">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="@{'/public/images/logo-pi.jpeg'}" alt="LyraLink" class="foto-redonda" style="width:96px;height:96px;">
+                    <h2 class="h4 page-title mt-3 mb-0">Área de acesso</h2>
+                    <small class="text-secondary">Entre para gerenciar seu estoque</small>
+                </div>
 
-    *{ Exibição de mensagens de erro ou sucesso }*
-    #{if flash.error}
-        <div style="color: red; margin-bottom: 10px;">
-            ${flash.error}
+                <form action="@{Logins.logar()}" method="post">
+                    <div class="mb-3">
+                        <label for="login" class="form-label">Login</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="login" name="login" required autofocus autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="senha" class="form-label">Senha</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="senha" name="senha" required autocomplete="current-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Entrar
+                    </button>
+                </form>
+            </div>
         </div>
-    #{/if}
-    #{if flash.success}
-        <div style="color: green; margin-bottom: 10px;">
-            ${flash.success}
-        </div>
-    #{/if}
-
-    <form action="@{Logins.logar()}" method="post">
-        <p>
-            <label for="login">Login:</label><br>
-            <input type="text" id="login" name="login" required style="width: 100%; padding: 8px;">
-        </p>
-        
-        <p>
-            <label for="senha">Senha:</label><br>
-            <input type="password" id="senha" name="senha" required style="width: 100%; padding: 8px;">
-        </p>
-
-        <p>
-            <input type="submit" value="Entrar" style="width: 100%; padding: 10px; cursor: pointer;">
-        </p>
-    </form>
+    </div>
 </div>
