@@ -21,6 +21,12 @@ public class Fornecedor extends Model{
 	@Required
 	@CheckWith(CnpjCheck.class)
 	public String cnpj;
+	
+	public String cep;
+	public String rua;
+	public String bairro; 
+	public String cidade;
+	public String uf;
 
 	@Enumerated(EnumType.STRING)
 	public Status status;

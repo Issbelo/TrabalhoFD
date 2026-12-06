@@ -38,6 +38,37 @@
                         #{ifError 'f.cnpj'}<div id="cnpjServer" class="invalid-feedback">#{error 'f.cnpj' /}</div>#{/ifError}
                         <div id="cnpjClient" class="invalid-feedback">CNPJ inválido. Confira os dígitos verificadores.</div>
                     </div>
+                    
+                                        <div class="col-md-6">
+                        <label for="cep" class="form-label">CEP</label>
+                        <input type="text" id="cep" name="f.cep" value="${f.cep}"
+                               class="form-control" maxlength="9" placeholder="00000-000">
+                        <div id="cepStatus" class="form-text" role="status"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="logradouro" class="form-label">Rua</label>
+                        <input type="text" id="logradouro" name="f.rua" value="${f.rua}"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="bairro" class="form-label">Bairro</label>
+                        <input type="text" id="bairro" name="f.bairro" value="${f.bairro}"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="cidade" class="form-label">Cidade</label>
+                        <input type="text" id="cidade" name="f.cidade" value="${f.cidade}"
+                               class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="uf" class="form-label">UF</label>
+                        <input type="text" id="uf" name="f.uf" value="${f.uf}"
+                               class="form-control" maxlength="2">
+                    </div>
 
                     <div class="col-12">
                         <label for="foto" class="form-label">Foto da empresa</label>
@@ -58,5 +89,6 @@
 </div>
 
 #{set 'moreScripts'}
+<script src="@{'/public/javascripts/viacep.js'}"></script>
 <script src="@{'/public/javascripts/cnpj.js'}"></script>
 #{/set}
