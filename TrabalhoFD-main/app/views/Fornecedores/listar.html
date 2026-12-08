@@ -1,0 +1,33 @@
+#{extends 'main.html' /}
+#{set title:'Lista' /}
+
+<h1>Lista de Fornecedores</h1>
+
+<form action=@{Fornecedores.listar(texto)}>
+<input type="text" name="texto" placeholder="Pesquisar..." value="${texto}">
+<input type="submit" value="🔍">
+</form>
+<br>
+<table>
+<tr>
+<th>Nome</th>
+<th>CNPJ</th>
+<th>Detalhar</th>
+<th>Remover</th>
+<th>Editar</th>
+</tr>
+#{list items:lista, as: 'f'}
+<tr>
+<td>${f.nome}</td>
+<td>${f.cnpj}</td>
+<td><a href=@{Fornecedores.detalhar(f.id, request.url)}>teste de detalhar</a></td>
+<td><a href=@{Fornecedores.remover(f.id)}>🗑️</a></td>
+<td><a href=@{Fornecedores.editar(f.id)}>✏️</a></td>
+</tr>
+#{/list}
+#{else}
+<td colspan="5">Nenhum fornecedor cadastrado.</td>
+#{/else}
+</table>
+<a href=@{Fornecedores.form()}>Cadastrar novo fornecedor</a> <br>
+<a href=@{Produtos.listar()}>Lista de produtos</a>

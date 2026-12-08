@@ -3,7 +3,7 @@ package models;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-
+import javax.persistence.OneToOne;
 import play.data.validation.CheckWith;
 import play.data.validation.MaxSize;
 import play.data.validation.Required;
@@ -23,8 +23,7 @@ public class Fornecedor extends Model{
 	public String cnpj;
 	
 	public String cep;
-	public String rua;
-	public String bairro; 
+	public String telefone;
 	public String cidade;
 	public String uf;
 

@@ -4,7 +4,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-
+import javax.persistence.OneToOne;
 import play.data.validation.MaxSize;
 import play.data.validation.Required;
 import play.db.jpa.Model;
@@ -24,6 +24,9 @@ public class Pessoa extends Model {
 
 	    @Enumerated(EnumType.STRING)
 	    public Perfil perfil;
+	    
+	    @OneToOne(optional = true)
+	    public Fornecedor fornecedor;
 
 	    public void definirSenha(String senhaPura) {
 	        this.senha = Senha.gerarHash(senhaPura);

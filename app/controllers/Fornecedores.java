@@ -3,6 +3,8 @@ package controllers;
 import java.util.List;
 
 import models.Fornecedor;
+import models.Perfil;
+import models.Pessoa;
 import models.Produto;
 import models.Status;
 import play.data.validation.Valid;
@@ -41,13 +43,28 @@ public class Fornecedores extends Controller {
 		renderBinary(f.foto.get());
 	}
 
-	@AdminParaEditar
-	public static void salvar(@Valid Fornecedor f) {
+	@Administrator
+	public static void salvar(@Valid Fornecedor f, String login, String senha) {
 		validarExtras(f);
 		if (validation.hasErrors()) {
 			renderTemplate("Fornecedores/form.html", f);   // o nome "f" precisa ser o da view
 		}
 		f.save();
+		Pessoa p = Pessoa.find("byFornecedor", f).first();
+
+		if (p == null) {
+		    p = new Pessoa();
+		    p.perfil = Perfil.FORNECEDOR;
+		    p.fornecedor = f;
+		}
+
+		p.login = login;
+
+		if (senha != null && !senha.isEmpty()) {
+		    p.definirSenha(senha);
+		}
+
+		p.save();
 		flash.success("Fornecedor salvo com sucesso!");
 		listar(null);
 	}

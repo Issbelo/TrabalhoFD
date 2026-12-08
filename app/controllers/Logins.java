@@ -1,5 +1,6 @@
 package controllers;
 
+import models.Perfil;
 import models.Pessoa;
 import play.mvc.Controller;
 
@@ -18,6 +19,10 @@ public class Logins extends Controller {
 		
 		session.put("usuarioLogado", login);
 		session.put("perfilUsuario", pessoaBanco.perfil.name());
+		if (pessoaBanco.perfil == Perfil.FORNECEDOR &&
+			    pessoaBanco.fornecedor != null) { 
+		    session.put("idFornecedor", pessoaBanco.fornecedor.id.toString());
+		}
 		flash.success("Login realizado com sucesso");
 		Application.index();
 	}

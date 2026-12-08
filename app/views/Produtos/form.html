@@ -63,16 +63,28 @@
                         #{ifError 'p.categoria'}<div class="invalid-feedback">#{error 'p.categoria' /}</div>#{/ifError}
                     </div>
 
-                    <div class="col-12 col-md-6">
-                        <label for="fornecedor" class="form-label">Fornecedor</label>
-                        <select id="fornecedor" name="p.fornecedor.id" required
-                                class="form-select ${errors.forKey('p.fornecedor') ? 'is-invalid' : ''}">
-                            #{list items:listaF, as:'f'}
-                            <option value="${f.id}" ${f.id == p.fornecedor?.id ? 'selected' : ''}>${f.nome}</option>
-                            #{/list}
-                        </select>
-                        #{ifError 'p.fornecedor'}<div class="invalid-feedback">#{error 'p.fornecedor' /}</div>#{/ifError}
-                    </div>
+                   <div class="col-12 col-md-6">
+    					<label for="fornecedor" class="form-label">Fornecedor</label>
+   						#{if session.get("perfilUsuario") == "FORNECEDOR"}
+      					 	<select id="fornecedor" name="p.fornecedor.id"
+                				class="form-select" disabled>
+            					<option value="${session.get('idFornecedor')}" selected>${fornecedorLogado.nome}</option>
+        					</select>
+        				<input type="hidden" name="p.fornecedor.id"
+              				value="${session.get('idFornecedor')}">
+    					#{/if}
+   						#{else}
+       						<select id="fornecedor" name="p.fornecedor.id" required
+                				class="form-select ${errors.forKey('p.fornecedor') ? 'is-invalid' : ''}">
+            					#{list items:listaF, as:'f'}
+                					<option value="${f.id}" ${f.id == p.fornecedor?.id ? 'selected' : ''}>${f.nome}</option>
+            					#{/list}
+        					</select>
+        				#{ifError 'p.fornecedor'}
+           	 		<div class="invalid-feedback">#{error 'p.fornecedor' /}</div>
+        				#{/ifError}
+   					   #{/else}
+					</div>
 
                     <div class="col-12">
                         <label for="foto" class="form-label">Foto do produto</label>

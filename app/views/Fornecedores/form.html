@@ -47,14 +47,8 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label for="logradouro" class="form-label">Rua</label>
-                        <input type="text" id="logradouro" name="f.rua" value="${f.rua}"
-                               class="form-control">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="bairro" class="form-label">Bairro</label>
-                        <input type="text" id="bairro" name="f.bairro" value="${f.bairro}"
+                        <label for="telefone" class="form-label">Telefone para contato</label>
+                        <input type="text" id="telefone" name="f.telefone" value="${f.telefone}" placeholder="(DDD) 90000-0000" maxlength="16"
                                class="form-control">
                     </div>
 
@@ -69,7 +63,37 @@
                         <input type="text" id="uf" name="f.uf" value="${f.uf}"
                                class="form-control" maxlength="2">
                     </div>
-
+                    <div class="col-12">
+					    <hr>
+					    <h2 class="h5">Dados de acesso</h2>
+					    <p class="text-muted small">
+					        Credenciais utilizadas pelo fornecedor para acessar o sistema.
+					    </p>
+					</div>
+					
+					<div class="col-md-6">
+					    <label for="login" class="form-label">Login</label>
+					    <input type="text" id="login" name="login"
+					           value="${login}"
+					           required
+					           class="form-control ${errors.forKey('login') ? 'is-invalid' : ''}">
+					
+					    #{ifError 'login'}
+					        <div class="invalid-feedback">#{error 'login' /}</div>
+					    #{/ifError}
+					</div>
+					
+					<div class="col-md-6">
+					    <label for="senha" class="form-label">Senha</label>
+					    <input type="password" id="senha" name="senha"
+					           ${f?.id ? '' : 'required'}
+					           class="form-control ${errors.forKey('senha') ? 'is-invalid' : ''}"
+					           placeholder="${f?.id ? 'Deixe vazio para manter a senha atual' : 'Digite uma senha'}">
+					
+					    #{ifError 'senha'}
+					        <div class="invalid-feedback">#{error 'senha' /}</div>
+					    #{/ifError}
+					</div>
                     <div class="col-12">
                         <label for="foto" class="form-label">Foto da empresa</label>
                         <input type="file" id="foto" name="f.foto" accept="image/*"

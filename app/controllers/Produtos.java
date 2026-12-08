@@ -86,9 +86,27 @@ public class Produtos extends Controller {
 			List<Fornecedor> listaF = fornecedoresAtivos();
 			renderTemplate("Produtos/form.html", p, listaF);   // o nome "p" precisa ser o da view
 		}
-		p.save();
-		flash.success("Produto salvo com sucesso!");
-		listar(null);
+		String perfil = session.get("perfilUsuario");
+
+	    if ("ADMIN".equals(perfil)) {
+	    	p.save();
+			flash.success("Produto salvo com sucesso!");
+			listar(null);
+	    }
+
+	    // Fornecedor só pode editar seus próprios produtos
+	    if ("FORNECEDOR".equals(perfil)) {
+	        Long fornecedorId = Long.parseLong(session.get("usuarioLogado"));
+
+	        if (p.fornecedor.id.equals(fornecedorId)) {
+	        	p.save();
+	    		flash.success("Produto salvo com sucesso!");
+	    		listar(null);
+	        }
+	    }
+
+	    flash.error("Você não possui permissão para realizar esta ação.");
+	    listar(null);
 	}
 
 	private static void validarExtras(Produto p) {
@@ -114,8 +132,22 @@ public class Produtos extends Controller {
 
 	public static void form() {
 		Produto p = new Produto();
+		 Fornecedor fornecedorLogado = null;
+
+		    if ("FORNECEDOR".equals(session.get("perfilUsuario"))) {
+		        String id = session.get("idFornecedor");
+		        if (id == null) {
+		            forbidden();
+		        }
+		        fornecedorLogado = Fornecedor.findById(Long.parseLong(id));
+		        if (fornecedorLogado == null) {
+		            forbidden();
+		        }
+		        p.fornecedor = fornecedorLogado;
+		    }
+
 		List<Fornecedor> listaF = fornecedoresAtivos();
-		render(p, listaF);
+		render(p, listaF, fornecedorLogado);
 	}
 
 	@Administrator
