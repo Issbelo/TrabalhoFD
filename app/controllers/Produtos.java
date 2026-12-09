@@ -199,8 +199,22 @@ public class Produtos extends Controller {
 			flash.error("Produto não encontrado!");
 			listar(null);
 		}
+		 Fornecedor fornecedorLogado = null;
+
+		    if ("FORNECEDOR".equals(session.get("perfilUsuario"))) {
+		        String idF = session.get("idFornecedor");
+		        if (idF == null) {
+		            forbidden();
+		        }
+		        fornecedorLogado = Fornecedor.findById(Long.parseLong(idF));
+		        if (fornecedorLogado == null) {
+		            forbidden();
+		        }
+		        p.fornecedor = fornecedorLogado;
+		    }
+		    
 		List<Fornecedor> listaF = fornecedoresAtivos();
-		renderTemplate("Produtos/form.html", p, listaF);
+		renderTemplate("Produtos/form.html", p, listaF, fornecedorLogado);
 	}
 
 	public static void detalhar(Long id, String url) {
