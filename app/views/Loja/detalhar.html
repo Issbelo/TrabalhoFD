@@ -19,6 +19,7 @@
         <div class="col-md-7">
             <div class="card-body">
                 <h1 class="h3">${p.nome}</h1>
+                <p class="h5">${p.fornecedor.nome}</p>
                 <p class="text-secondary">${p.categoria}</p>
                 <p>${p.descricao}</p>
                 <p class="h4">R$ ${p.preco.format('0.00')}</p>
@@ -29,10 +30,13 @@
                 #{else}
                 <p class="text-secondary">Esgotado</p>
                 #{/else}
-
+                <a href="@" class="btn btn-primary">
+      				 Adicionar ao carrinho
+                </a>
                 <a href="@{Loja.listar()}" class="btn btn-outline-primary">
                     Voltar à loja
                 </a>
+                
             </div>
         </div>
     </div>

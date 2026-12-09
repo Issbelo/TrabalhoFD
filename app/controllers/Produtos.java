@@ -24,49 +24,81 @@ public class Produtos extends Controller {
 	private static final List<String> CATEGORIAS = Arrays.asList("Moda", "Tecnologia", "Casa", "Outros");
 
 	/** Consulta usada pela listagem normal e pela busca AJAX. */
-	private static List<Produto> consultar(String texto, String categoria, int limite) {
-		StringBuilder hql = new StringBuilder("status != ?1");
-		List<Object> params = new ArrayList<Object>();
-		params.add(Status.INDISPONIVEL);
+	private static List<Produto> consultar(String texto, String categoria, int limite, Long fornecedorId) {
+	    StringBuilder hql = new StringBuilder("status != ?1");
+	    List<Object> params = new ArrayList<Object>();
+	    params.add(Status.INDISPONIVEL);
 
-		if (texto != null && !texto.trim().isEmpty()) {
-			params.add("%" + texto.trim().toLowerCase() + "%");
-			int i = params.size();
-			hql.append(" and (lower(nome) like ?").append(i)
-			   .append(" or lower(categoria) like ?").append(i)
-			   .append(" or lower(fornecedor.nome) like ?").append(i).append(")");
-		}
-		if (categoria != null && !categoria.trim().isEmpty()) {
-			params.add(categoria.trim());
-			hql.append(" and categoria = ?").append(params.size());
-		}
-		hql.append(" order by nome");
-		return Produto.find(hql.toString(), params.toArray()).fetch(limite);
+	    if (texto != null && !texto.trim().isEmpty()) {
+	        params.add("%" + texto.trim().toLowerCase() + "%");
+	        int i = params.size();
+
+	        hql.append(" and (lower(nome) like ?").append(i)
+	           .append(" or lower(categoria) like ?").append(i)
+	           .append(")");
+	    }
+
+	    if (categoria != null && !categoria.trim().isEmpty()) {
+	        params.add(categoria.trim());
+	        hql.append(" and categoria = ?").append(params.size());
+	    }
+
+	    // Filtra somente os produtos do fornecedor logado
+	    if (fornecedorId != null) {
+	        params.add(fornecedorId);
+	        hql.append(" and fornecedor.id = ?").append(params.size());
+	    }
+
+	    hql.append(" order by nome");
+
+	    return Produto.find(hql.toString(), params.toArray()).fetch(limite);
 	}
 
 	public static void listar(String texto) {
-		List<Produto> lista = consultar(texto, null, 500);
-		List<String> categorias = CATEGORIAS;
-		render(lista, texto, categorias);
+	    String perfil = session.get("perfilUsuario");
+
+	    List<Produto> lista;
+
+	    if ("FORNECEDOR".equals(perfil)) {
+	        Long fornecedorId = Long.parseLong(session.get("idFornecedor"));
+
+	        lista = consultar(texto, null, 500, fornecedorId);
+	    } else {
+	        lista = consultar(texto, null, 500, null);
+	    }
+
+	    List<String> categorias = CATEGORIAS;
+	    render(lista, texto, categorias);
 	}
 
 	/** Endpoint AJAX: devolve JSON, sem recarregar a página. */
 	public static void buscar(String texto, String categoria) {
-		List<Produto> lista = consultar(texto, categoria, 100);
-		List<Map<String, Object>> json = new ArrayList<Map<String, Object>>();
-		for (Produto p : lista) {
-			Map<String, Object> m = new LinkedHashMap<String, Object>();
-			m.put("id", p.id);
-			m.put("nome", p.nome);
-			m.put("descricao", p.descricao == null ? "" : p.descricao);
-			m.put("preco", p.preco);
-			m.put("quantidade", p.quantidade);
-			m.put("categoria", p.categoria);
-			m.put("fornecedorId", p.fornecedor.id);
-			m.put("fornecedor", p.fornecedor.nome);
-			json.add(m);
-		}
-		renderJSON(json);
+	    String perfil = session.get("perfilUsuario");
+	    Long fornecedorId = null;
+
+	    if ("FORNECEDOR".equals(perfil)) {
+	        fornecedorId = Long.parseLong(session.get("idFornecedor"));
+	    }
+
+	    List<Produto> lista = consultar(texto, categoria, 100, fornecedorId);
+
+	    List<Map<String, Object>> json = new ArrayList<Map<String, Object>>();
+
+	    for (Produto p : lista) {
+	        Map<String, Object> m = new LinkedHashMap<String, Object>();
+	        m.put("id", p.id);
+	        m.put("nome", p.nome);
+	        m.put("descricao", p.descricao == null ? "" : p.descricao);
+	        m.put("preco", p.preco);
+	        m.put("quantidade", p.quantidade);
+	        m.put("categoria", p.categoria);
+	        m.put("fornecedorId", p.fornecedor.id);
+	        m.put("fornecedor", p.fornecedor.nome);
+
+	        json.add(m);
+	    }
+
+	    renderJSON(json);
 	}
 
 	public static void verFoto(Long id) {
@@ -79,7 +111,6 @@ public class Produtos extends Controller {
 		}
 	}
 
-	@AdminParaEditar
 	public static void salvar(@Valid Produto p) {
 		validarExtras(p);
 		if (validation.hasErrors()) {
@@ -96,7 +127,7 @@ public class Produtos extends Controller {
 
 	    // Fornecedor só pode editar seus próprios produtos
 	    if ("FORNECEDOR".equals(perfil)) {
-	        Long fornecedorId = Long.parseLong(session.get("usuarioLogado"));
+	        Long fornecedorId = Long.parseLong(session.get("idFornecedor"));
 
 	        if (p.fornecedor.id.equals(fornecedorId)) {
 	        	p.save();

@@ -12,7 +12,7 @@
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
             <input type="search" id="campoBusca" class="form-control" name="texto" value="${texto}"
-                   placeholder="Buscar por nome, categoria ou fornecedor" autocomplete="off" aria-label="Pesquisar">
+                   placeholder="Buscar por nome ou categoria" autocomplete="off" aria-label="Pesquisar">
         </div>
     </div>
     <div class="col-8 col-md-3">
@@ -51,10 +51,7 @@
                     <th class="text-end">Preço</th>
                     <th class="text-center">Qtd.</th>
                     <th>Categoria</th>
-                    <th>Fornecedor</th>
-                    #{if session['perfilUsuario'] == 'ADMIN'}
                     <th class="text-center">Ações</th>
-                    #{/if}
                 </tr>
             </thead>
             <tbody id="corpoTabela">
@@ -72,8 +69,6 @@
                         #{/else}
                     </td>
                     <td><span class="badge rounded-pill text-bg-light border">${p.categoria}</span></td>
-                    <td><a href="@{Fornecedores.detalhar(p.fornecedor.id, request.url)}">${p.fornecedor.nome}</a></td>
-                    #{if session['perfilUsuario'] == 'ADMIN'}
                     <td class="text-center text-nowrap">
                         <a href="@{Produtos.editar(p.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
                         <button type="button" class="btn btn-sm btn-outline-danger" title="Remover"
@@ -82,11 +77,10 @@
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>
-                    #{/if}
                 </tr>
             #{/list}
             #{else}
-                <tr><td colspan="7" class="text-center text-muted py-4">Nenhum produto encontrado.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum produto encontrado.</td></tr>
             #{/else}
             </tbody>
         </table>
