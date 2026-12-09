@@ -38,7 +38,9 @@
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-circle"></i> Cadastrar</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="@{Produtos.form()}">Novo produto</a></li>
+                         #{if session.get("perfilUsuario") == "ADMIN"}
                         <li><a class="dropdown-item" href="@{Fornecedores.form()}">Novo fornecedor</a></li>
+                        #{/if}
                     </ul>
                 </li>
             </ul>
@@ -53,6 +55,18 @@
     </div>
 </nav>
 #{/if}
+
+#{else}
+<nav class="navbar navbar-lyra shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="@{Loja.listar()}">LyraLink</a>
+        <div class="d-flex gap-3">
+            <a class="nav-link" href="@{Loja.listar()}">Loja</a>
+            <a class="nav-link" href="@{Logins.form()}">Entrar</a>
+        </div>
+    </div>
+</nav>
+#{/else}
 
 <main class="container py-4 flex-grow-1">
     #{if flash.success}
