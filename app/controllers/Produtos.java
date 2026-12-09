@@ -193,7 +193,6 @@ public class Produtos extends Controller {
 		listar(null);
 	}
 
-	@Administrator
 	public static void editar(Long id) {
 		Produto p = Produto.findById(id);
 		if (p == null) {
