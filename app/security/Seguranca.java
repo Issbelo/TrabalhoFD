@@ -23,18 +23,6 @@ public class Seguranca extends Controller {
 		}
 	}
 
-	/** Roda ANTES do binding: se a action é de salvar e o form traz id (edição), só ADMIN. */
-	@Before(priority = 3)
-	static void verificarEdicao() {
-		if (getActionAnnotation(AdminParaEditar.class) == null) {
-			return;
-		}
-		boolean edicao = !vazio(params.get("p.id")) || !vazio(params.get("f.id"));
-		if (edicao && !Perfil.ADMIN.name().equals(session.get("perfilUsuario"))) {
-			forbidden("Somente administradores podem editar registros existentes");
-		}
-	}
-
 	private static boolean vazio(String s) {
 		return s == null || s.trim().isEmpty();
 	}

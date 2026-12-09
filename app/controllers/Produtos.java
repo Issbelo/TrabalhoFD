@@ -11,7 +11,6 @@ import models.Produto;
 import models.Status;
 import play.mvc.Controller;
 import play.mvc.With;
-import security.AdminParaEditar;
 import security.Administrator;
 import security.Seguranca;
 import play.data.validation.Valid;

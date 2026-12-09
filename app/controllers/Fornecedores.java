@@ -12,7 +12,6 @@ import play.data.validation.Validation;
 import play.db.jpa.JPABase;
 import play.mvc.Controller;
 import play.mvc.With;
-import security.AdminParaEditar;
 import security.Administrator;
 import security.Seguranca;
 import validators.Cnpj;
