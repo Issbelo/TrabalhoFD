@@ -16,7 +16,7 @@ public class Logins extends Controller {
 			flash.error("Usuário ou senha inválido. Tente novamente!");
 			form();
 		}
-		
+	
 		session.put("usuarioLogado", login);
 		session.put("perfilUsuario", pessoaBanco.perfil.name());
 		if (pessoaBanco.perfil == Perfil.FORNECEDOR &&

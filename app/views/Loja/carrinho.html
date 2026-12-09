@@ -1,0 +1,102 @@
+#{extends 'main.html' /}
+#{set title:'Meu Carrinho' /}
+
+<div class="container mt-5">
+
+    <h2>Meu carrinho</h2>
+
+    #{if produtos.isEmpty()}
+
+        <div class="alert alert-info">
+            Seu carrinho está vazio!
+        </div>
+
+        <a href="@{Loja.listar()}" class="btn btn-primary">
+            Voltar à loja
+        </a>
+
+    #{/if}
+
+    #{else}
+
+        <table class="table table-bordered mt-4">
+
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Preço</th>
+                    <th>Quantidade</th>
+                    <th>Subtotal</th>
+                    <th>Remover</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                #{list items:produtos, as:'p'}
+                <tr>
+                    <td>${p.nome}</td>
+                    <td>R$ ${p.preco.format('0.00')}</td>
+                    <td>${carrinho.get(p.id)}</td>
+                    <td>
+                        R$ ${(p.preco * carrinho.get(p.id)).format('0.00')}
+                    </td>
+                   <td class="text-center text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remover"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                data-href="@{Loja.remover(p.id)}" data-nome="${p.nome}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <div class="modal fade" id="modalConfirmar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Remover produto</h5>
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                Deseja remover <strong id="nomeProduto"></strong> do carrinho?
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <a href="@{Loja.remover(p.id)}" id="btnConfirmarRemocao" class="btn btn-danger">
+                    Confirmar
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+                #{/list}
+            </tbody>
+
+        </table>
+
+        <h4 class="text-end">
+            Total: R$ ${total.format('0.00')}
+        </h4>
+
+        <a href="@{Loja.listar()}" class="btn btn-outline-primary">
+            Continuar comprando
+        </a>
+
+        <a href="@{Loja.finalizar()}" class="btn btn-success">
+            Finalizar compra
+        </a>
+
+    #{/else}
+
+</div>
+
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/produtos-buscar.js'}"></script>
+#{/set}

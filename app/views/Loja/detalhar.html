@@ -1,6 +1,13 @@
 #{extends 'main.html' /}
 #{set title:'Detalhes do produto' /}
 
+<script>
+    var urlAdicionar = "@{Loja.adicionarAjax()}";
+    var urlAlterar = "@{Loja.alterarQuantidade()}";
+</script>
+#{set 'moreScripts'}
+<script src="@{'/public/javascripts/carrinho.js'}"></script>
+#{/set}
 <div class="card shadow-sm">
     <div class="row g-0">
         <div class="col-md-5">
@@ -19,7 +26,7 @@
         <div class="col-md-7">
             <div class="card-body">
                 <h1 class="h3">${p.nome}</h1>
-                <p class="h5">${p.fornecedor.nome}</p>
+                <p class="h5">${p.fornecedor.nome} (telefone para contato: ${p.fornecedor.telefone})</p>
                 <p class="text-secondary">${p.categoria}</p>
                 <p>${p.descricao}</p>
                 <p class="h4">R$ ${p.preco.format('0.00')}</p>
@@ -30,9 +37,28 @@
                 #{else}
                 <p class="text-secondary">Esgotado</p>
                 #{/else}
-                <a href="@" class="btn btn-primary">
-      				 Adicionar ao carrinho
-                </a>
+				   <div class="controle-carrinho" data-id="${p.id}">
+
+				    <button type="button" class="btn btn-primary btn-adicionar">
+				        Adicionar ao carrinho
+				    </button>
+				
+				    <div class="controle-quantidade" style="display:none">
+				
+				        <button type="button" class="btn btn-outline-danger btn-menos">
+				            −
+				        </button>
+				
+				        <span class="quantidade"> 1 </span>
+				
+				        <button type="button" class="btn btn-outline-success btn-mais">
+				            +
+				        </button>
+				
+				        <span class="badge bg-success">Adicionado</span>
+				
+				    </div>
+				</div>
                 <a href="@{Loja.listar()}" class="btn btn-outline-primary">
                     Voltar à loja
                 </a>

@@ -198,3 +198,9 @@ a:hover { color: var(--lyra-primary-dark); }
         right: -55px;
     }
 }
+
+.controle-quantidade {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
