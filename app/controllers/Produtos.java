@@ -180,18 +180,32 @@ public class Produtos extends Controller {
 		render(p, listaF, fornecedorLogado);
 	}
 
-	@Administrator
 	public static void remover(Long id) {
 		Produto produto = Produto.findById(id);
 		if (produto == null) {
 			flash.error("Produto não encontrado!");
 			listar(null);
 		}
-		produto.status = Status.INDISPONIVEL;
-		produto.save();
-		flash.success("Produto removido com sucesso!");
-		listar(null);
-	}
+		String perfil = session.get("perfilUsuario");
+		 if ("ADMIN".equals(perfil)) {
+			 produto.status = Status.INDISPONIVEL;
+				produto.save();
+				flash.success("Produto removido com sucesso!");
+				listar(null);
+		    }
+
+		    // Fornecedor só pode remover seus próprios produtos
+		    if ("FORNECEDOR".equals(perfil)) {
+		        Long fornecedorId = Long.parseLong(session.get("idFornecedor"));
+
+		        if (produto.fornecedor.id.equals(fornecedorId)) {
+		        	produto.status = Status.INDISPONIVEL;
+		    		produto.save();
+		    		flash.success("Produto removido com sucesso!");
+		    		listar(null);
+		        }
+		    }
+
 
 	public static void editar(Long id) {
 		Produto p = Produto.findById(id);
