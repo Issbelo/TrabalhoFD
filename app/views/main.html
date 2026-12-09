@@ -56,6 +56,18 @@
 </nav>
 #{/if}
 
+#{else}
+<nav class="navbar navbar-lyra shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="@{Loja.listar()}">LyraLink</a>
+        <div class="d-flex gap-3">
+            <a class="nav-link" href="@{Loja.listar()}">Loja</a>
+            <a class="nav-link" href="@{Logins.form()}">Entrar</a>
+        </div>
+    </div>
+</nav>
+#{/else}
+
 <main class="container py-4 flex-grow-1">
     #{if flash.success}
     <div class="alert alert-success alert-dismissible fade show" role="alert">

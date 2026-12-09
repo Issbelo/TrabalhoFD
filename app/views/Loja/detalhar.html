@@ -1,0 +1,39 @@
+#{extends 'main.html' /}
+#{set title:'Detalhes do produto' /}
+
+<div class="card shadow-sm">
+    <div class="row g-0">
+        <div class="col-md-5">
+            #{if p.foto != null && p.foto.exists()}
+            <img src="@{Loja.verFoto(p.id)}"
+                 class="img-fluid rounded-start w-100"
+                 alt="${p.nome}" style="height:360px; object-fit:cover;">
+            #{/if}
+            #{else}
+            <img src="@{'/public/images/sem-foto.svg'}"
+                 class="img-fluid rounded-start w-100"
+                 alt="Produto sem foto" style="height:360px; object-fit:cover;">
+            #{/else}
+        </div>
+
+        <div class="col-md-7">
+            <div class="card-body">
+                <h1 class="h3">${p.nome}</h1>
+                <p class="text-secondary">${p.categoria}</p>
+                <p>${p.descricao}</p>
+                <p class="h4">R$ ${p.preco.format('0.00')}</p>
+
+                #{if p.quantidade > 0}
+                <p class="text-success">Disponível</p>
+                #{/if}
+                #{else}
+                <p class="text-secondary">Esgotado</p>
+                #{/else}
+
+                <a href="@{Loja.listar()}" class="btn btn-outline-primary">
+                    Voltar à loja
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

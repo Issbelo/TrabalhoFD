@@ -1,5 +1,8 @@
 # Rota inicial redirecionando para a exibição da tela de login
-GET     /                                       Logins.form
+GET     /                                       Loja.listar
+GET     /loja                                   Loja.listar
+GET     /produto/{id}                           Loja.detalhar
+GET     /produto/{id}/foto                      Loja.verFoto
 GET     /login                                  Logins.form
 POST    /login                                  Logins.logar
 GET     /logout                                 Logins.logout
